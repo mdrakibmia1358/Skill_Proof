@@ -7,8 +7,8 @@ const fixture = JSON.parse(await readFile(process.argv[2], 'utf8'));
 assert.match(fixture.base, /^http:\/\/127\.0\.0\.1:\d+$/);
 const widths = [320, 375, 390, 430, 768, 1024, 1440];
 const publicPages = ['/home.php', '/index.php', '/skills.php', '/recruiter.php',
-  '/login.html', '/register.html', '/skills.html', '/recruiter.html',
-  '/auth_system/login.php', '/auth_system/register.php', '/dashboard-app/index.html'];
+  '/about.php', '/contact.php', '/privacy.php',
+  '/auth_system/login.php', '/auth_system/register.php'];
 const scenarios = [
   ...publicPages.map(path => ({ persona: 'anonymous', path })),
   ...['/auth_system/dashboard.php', '/auth_system/profile.php', '/home.php', '/skills.php', '/recruiter.php']
@@ -110,9 +110,8 @@ async function checkCSS(page, label) {
     href: link.href, rules: link.sheet ? link.sheet.cssRules.length : 0,
   })));
   assert.ok(styles.some(style => style.href.startsWith(locationOrigin()) && style.rules > 10), `${label}: local CSS is parsed`);
-  if (!label.includes('/login.html')) {
-    assert.ok(styles.some(style => new URL(style.href).pathname === '/assets/css/tailwind.css' && style.rules > 100), `${label}: production Tailwind CSS is parsed`);
-  }
+  assert.ok(styles.some(style => new URL(style.href).pathname === '/assets/css/tailwind.css' && style.rules > 100), `${label}: production Tailwind CSS is parsed`);
+  assert.ok(styles.some(style => new URL(style.href).pathname === '/assets/css/skillproof-v3.css' && style.rules > 10), `${label}: V3 design CSS is parsed`);
 }
 
 function locationOrigin() { return fixture.base + '/'; }
@@ -220,14 +219,23 @@ try {
     assert.equal(new URL(page.url()).pathname, '/auth_system/login.php', 'Home Login navigation');
     await page.locator('button[type="submit"]').click();
     assert.equal(await page.locator('input:invalid').count() > 0, true, 'Empty login form validates');
-    await page.goto(fixture.base + '/dashboard-app/index.html');
-    await page.locator('#user-password').fill('StrongPassword123!');
-    await expect(page.locator('#strength-meter')).toHaveCSS('background-color', 'rgb(34, 197, 94)');
-    await page.locator('#show-password').check();
-    assert.equal(await page.locator('#user-password').getAttribute('type'), 'text', 'Show password control');
-    await page.locator('#user-email').fill('synthetic@example.test');
+    await page.goto(fixture.base + '/auth_system/register.php');
+
     await page.locator('button[type="submit"]').click();
-    await checkLayout(page, `demo form success @${width}`);
+    assert.ok(await page.locator('input:invalid').count() > 0,
+      'Empty registration form validates');
+
+    await page.locator('#password').fill('StrongPassword123!');
+    await expect(page.locator('#strengthLabel')).toHaveText('Strength: Strong');
+
+    await page.locator('#showPassword').check();
+    await expect(page.locator('#password')).toHaveAttribute('type', 'text');
+
+    await page.locator('#showPassword').uncheck();
+    await expect(page.locator('#password')).toHaveAttribute('type', 'password');
+
+    await checkCSS(page, `registration @${width}`);
+    await checkLayout(page, `registration @${width}`);
     await page.close();
 
     const recruiter = await contexts.get('recruiter').newPage();

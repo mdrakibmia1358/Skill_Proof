@@ -1,20 +1,36 @@
-# SkillProof
+# SkillProof — V3.2
 
 SkillProof is an evidence-based developer assessment platform that evaluates developers using real GitHub activity instead of self-reported CV claims.
 
 ## Project Overview
 
-The platform analyzes GitHub repositories, commit history, documentation quality, technology usage, and contribution patterns to generate verified skill scores and a Developer Trust Score.
+The platform analyzes public GitHub repository information, project structure, language usage and documentation to generate evidence-based skill estimates and a Developer Trust Score. SkillProof is an independent academic prototype, not a professional certification or a guarantee of developer competence.
 
 ## Main Features
 
-- User registration and login interface
-- Developer dashboard
-- GitHub evidence-based skill assessment concept
-- Verified skills page
-- Recruiter dashboard
-- Responsive front-end layout
-- Mobile-first design using HTML5 and CSS3
+- Developer registration and secure authentication
+- Role-based Developer and Recruiter dashboards
+- Public GitHub evidence analysis
+- Skill scores, assessment dimensions and learning-gap recommendations
+- Saved assessment history and manual GitHub synchronization
+- Recruiter search and downloadable PDF reports
+- Project information and privacy notices
+- Responsive V3 interface and Logo C branding
+
+## V3.2 Security Improvements
+
+- Password hashing and prepared SQL statements
+- CSRF protection and server-side input validation
+- Strict Developer/Recruiter authorization
+- Database-backed login rate limiting
+- Five-minute inactivity timeout and session ID rotation
+- Secure, HttpOnly and SameSite session cookie policy
+- Transaction-based analysis persistence
+- Private file access protection
+- Authenticated PDF downloads with no-store cache policy
+
+These are implemented and locally tested safeguards, not an independent
+security certification or confirmation of public hosting security.
 
 ## Pages
 
@@ -24,8 +40,10 @@ The platform analyzes GitHub repositories, commit history, documentation quality
 - `auth_system/dashboard.php`, `auth_system/recruiter_dashboard.php` - Role-specific dashboards
 - `auth_system/profile.php` - Account profile
 - `assets/css/tailwind.css` - Compiled production stylesheet
-- Root `.html` files and `dashboard-app/` - Legacy frontend demos
-- `styles.css` - Legacy login demo stylesheet
+- `about.php`, `contact.php`, `privacy.php` - Project information and data-use notices
+- `assets/css/skillproof-v3.css` - V3 branding and interface styling
+- `auth_system/report_layout.php` - PDF assessment report layout
+- `styles.css` - Supplementary stylesheet
 
 ## Technologies Used
 
@@ -60,25 +78,27 @@ This repository includes:
 
 ## Week 3 Lab Work — Client-Side Interactivity & DOM Mechanics
 
-Implemented in [`dashboard-app/`](dashboard-app):
+The earlier frontend prototype demonstrated:
 
-- Real-time DOM validation for the developer registration form (`dashboard-app/app.js`)
-- Live email format checking using regular expressions
-- Password strength meter (length, uppercase, digit, special-character scoring)
-- Reusable, component-based card rendering pattern (`StatsCardComponent`-style factory function mapped over a data array)
-- Tailwind CSS utility styling for a responsive layout (`dashboard-app/index.html`)
+- Real-time form validation and email format checks
+- Password strength indicators
+- Reusable component-based card rendering
+- Responsive Tailwind CSS styling
+
+The original demonstration files remain in Git history. V3.2 uses
+the integrated PHP application instead of standalone frontend demos.
 
 ## Week 4 Lab Work — Server-Side Basics & State Management
 
 Implemented in [`auth_system/`](auth_system):
 
 - `login.php` — server-side form validation, `password_verify()` authentication, `session_regenerate_id(true)` on login (session fixation protection)
-- `dashboard.php` — session-guarded route; unauthenticated requests redirect to `login.php`; 5-minute inactivity session timeout (`$timeout_duration = 300`)
+- `dashboard.php` — session-guarded route; unauthenticated requests redirect to `login.php`; five-minute inactivity timeout through the shared session helper
 - `logout.php` — unsets session variables, clears the session cookie, and destroys the server-side session file
 
 ## Week 5 Lab Work — Database Design, SQL & Midterm Prototype
 
-- Normalized (3NF) relational schema in [`schema.sql`](schema.sql): `users`, `skill_analyses`, `skill_scores`, `dimension_scores`, `learning_gaps` — with Primary/Foreign Key constraints
+- Normalized (3NF) relational schema in [`schema.sql`](schema.sql): `users`, `skill_analyses`, `skill_scores`, `dimension_scores`, `learning_gaps`, `recruiter_reports` — with relational constraints
 - Entity-Relationship Diagram (Mermaid.js) in [`docs/Project_SRS.md`](docs/Project_SRS.md)
 - `auth_system/db_connect.php` — PDO connection layer used by all server-side scripts, with prepared statements throughout for CRUD operations
 - Midterm Prototype Demo: normalized database + responsive front-end + PHP/MySQL connectivity + active GitHub branch/PR workflow across all team members
@@ -105,9 +125,16 @@ Security measures implemented this week:
 
 ## How to Run
 
-Serve this PHP application with PHP and MySQL; opening an HTML file only shows
-the legacy demonstration pages. See [DEPLOYMENT.md](DEPLOYMENT.md) for database
-setup and the exact InfinityFree upload list.
+Serve this PHP application using PHP and MySQL or MariaDB.
+
+For fresh installations, import `deployment/schema-production.sql` followed
+by `database/01-add-login-rate-limits.sql` into a new database.
+
+For an existing installation, use only the required additive migration.
+Never import the development `schema.sql` over existing user data.
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for configuration, local testing,
+InfinityFree deployment and upgrade instructions.
 
 The compiled production CSS is included at `assets/css/tailwind.css`. All
 Tailwind pages load this local file; no runtime Tailwind CDN is required.
@@ -126,6 +153,6 @@ Keep conditional classes as full strings (`bg-green-500`); arbitrary percentage
 bar widths remain inline styles. Edit `assets/css/tailwind.input.css` or page
 classes, then rebuild; do not edit the generated CSS by hand.
 
-The custom `styles.css` remains separate for the legacy `login.html` page.
+V3 interface styling is maintained in `assets/css/skillproof-v3.css`.
 Run the regression checks described in [tests/README.md](tests/README.md),
 including mobile viewport and local CSS checks, before uploading an update.

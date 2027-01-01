@@ -154,13 +154,24 @@ class Integration:
         # Import unchanged application DDL only. Never import repository seed accounts/data.
         ddl = (ROOT / "schema.sql").read_text().split("-- Seed Data")[0]
         ddl = re.sub(r"CREATE DATABASE.*?;|USE skillproof_db;", "", ddl, flags=re.S)
+        ddl += "\n" + (ROOT / "database/01-add-login-rate-limits.sql").read_text()
         self.command([self.php, str(SUPPORT / "database.php")], input=json.dumps({"operation": "initialize", "ddl": ddl}))
 
         app = self.work / "app"
         target = app / "auth_system"
         target.mkdir(parents=True)
+
+        for asset in (
+            "assets/brand/skillproof-mark.png",
+            "assets/css/tailwind.css",
+            "assets/css/skillproof-v3.css",
+            "assets/js/navigation.js",
+        ):
+            destination = app / asset
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / asset, destination)
         # Explicit source selection prevents even reading db_config.local.php or production credentials.
-        for name in ("register.php", "login.php", "logout.php", "dashboard.php", "recruiter_dashboard.php", "profile.php", "report.php", "csrf.php"):
+        for name in ("register.php", "login.php", "logout.php", "dashboard.php", "recruiter_dashboard.php", "profile.php", "report.php", "csrf.php", "session.php", "login_rate_limit.php", "report_layout.php"):
             shutil.copy2(ROOT / "auth_system" / name, target / name)
         for directory in ("engine", "vendor"):
             shutil.copytree(ROOT / "auth_system" / directory, target / directory)

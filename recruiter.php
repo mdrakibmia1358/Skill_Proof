@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once __DIR__ . "/auth_system/session.php";
+sp_start_session();
 $is_logged_in = isset($_SESSION["user_email"]);
 $dashboard_link = (($_SESSION["user_role"] ?? "") === "Recruiter") ? "auth_system/recruiter_dashboard.php" : "auth_system/dashboard.php";
 ?>
@@ -11,18 +12,18 @@ $dashboard_link = (($_SESSION["user_role"] ?? "") === "Recruiter") ? "auth_syste
     <title>SkillProof - Recruiter Portal</title>
     <link rel="stylesheet" href="assets/css/tailwind.css?v=20261110">
     <script src="assets/js/navigation.js?v=20261110" defer></script>
+    <link rel="stylesheet" href="/assets/css/skillproof-v3.css?v=3">
+    <link rel="icon" type="image/png" href="/assets/brand/skillproof-mark.png">
 </head>
 
-<body class="bg-slate-50 text-slate-800 font-sans">
+<body class="sp-v3 sp-public bg-slate-50 text-slate-800 font-sans">
 
     <!-- Navigation -->
     <header class="bg-slate-950 text-white sticky top-0 z-50 shadow-lg">
         <nav aria-label="Main navigation" class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
 
             <a href="home.php" class="flex shrink-0 items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-900/30">
-                    <span class="text-white font-extrabold text-lg">SP</span>
-                </div>
+                <img class="sp-mark" src="/assets/brand/skillproof-mark.png" alt="" width="44" height="44">
 
                 <div>
                     <h1 class="text-2xl font-extrabold tracking-wide leading-none">SkillProof</h1>
@@ -77,6 +78,10 @@ $dashboard_link = (($_SESSION["user_role"] ?? "") === "Recruiter") ? "auth_syste
             <?php endif; ?>
         </div>
     </header>
+    <aside class="bg-blue-50 border-b border-slate-200 text-slate-700 px-4 py-3 text-sm text-center">
+        <strong>Academic project prototype.</strong> SkillProof analyzes public GitHub evidence; it does not verify account ownership or guarantee qualifications.
+        <a href="/privacy.php" class="text-blue-700 font-bold underline">Privacy &amp; data use</a>
+    </aside>
 
     <!-- Hero -->
     <section class="bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 text-white">
@@ -88,7 +93,7 @@ $dashboard_link = (($_SESSION["user_role"] ?? "") === "Recruiter") ? "auth_syste
                 </span>
 
                 <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold leading-tight">
-                    Hire developers based on verified skills and real evidence.
+                    Explore developer skills through public project evidence.
                 </h2>
 
                 <p class="mt-6 text-slate-300 leading-8 max-w-2xl">
@@ -116,29 +121,29 @@ $dashboard_link = (($_SESSION["user_role"] ?? "") === "Recruiter") ? "auth_syste
             <div class="bg-white text-slate-800 rounded-3xl p-5 sm:p-8 shadow-2xl border border-slate-200">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h3 class="text-2xl font-extrabold text-slate-900">Recruiter Overview</h3>
-                        <p class="text-sm text-slate-500 mt-1">Candidate verification summary</p>
+                        <h3 class="text-2xl font-extrabold text-slate-900">Example Recruiter Overview</h3>
+                        <p class="text-sm text-slate-500 mt-1">Illustrative workflow preview — not actual usage data</p>
                     </div>
 
                     <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold">
-                        Trusted
+                        Example
                     </span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-8">
                     <div class="flex items-center justify-between gap-4 sm:block bg-slate-50 rounded-2xl border p-4">
-                        <p class="text-3xl font-extrabold text-blue-900">87</p>
-                        <p class="text-xs text-slate-500 mt-1">Avg Trust Score</p>
+                        <p class="text-3xl font-extrabold text-blue-900">Scores</p>
+                        <p class="text-xs text-slate-500 mt-1">Evidence indicators</p>
                     </div>
 
                     <div class="flex items-center justify-between gap-4 sm:block bg-slate-50 rounded-2xl border p-4">
-                        <p class="text-3xl font-extrabold text-blue-900">342</p>
-                        <p class="text-xs text-slate-500 mt-1">Verified Skills</p>
+                        <p class="text-3xl font-extrabold text-blue-900">Skills</p>
+                        <p class="text-xs text-slate-500 mt-1">Skill analysis</p>
                     </div>
 
                     <div class="flex items-center justify-between gap-4 sm:block bg-slate-50 rounded-2xl border p-4">
-                        <p class="text-3xl font-extrabold text-blue-900">27</p>
-                        <p class="text-xs text-slate-500 mt-1">Requests</p>
+                        <p class="text-3xl font-extrabold text-blue-900">Reports</p>
+                        <p class="text-xs text-slate-500 mt-1">PDF summaries</p>
                     </div>
                 </div>
 
@@ -223,7 +228,7 @@ $dashboard_link = (($_SESSION["user_role"] ?? "") === "Recruiter") ? "auth_syste
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
                     <span class="text-xs font-bold tracking-widest text-blue-600 uppercase">
-                        Candidate Insights
+                        Example Candidate Insights
                     </span>
 
                     <h2 class="text-2xl font-extrabold text-slate-900 mt-2">
@@ -231,7 +236,7 @@ $dashboard_link = (($_SESSION["user_role"] ?? "") === "Recruiter") ? "auth_syste
                     </h2>
 
                     <p class="text-slate-500 mt-2">
-                        Recruiters can compare candidates using verified skills and trust indicators.
+                        This example table uses fictional candidates and illustrative scores only; it is not a list of real users.
                     </p>
                 </div>
 
@@ -256,7 +261,7 @@ $dashboard_link = (($_SESSION["user_role"] ?? "") === "Recruiter") ? "auth_syste
 
                     <tbody class="divide-y divide-slate-100">
                         <tr>
-                            <td class="px-4 py-4 font-semibold">Developer A</td>
+                            <td class="px-4 py-4 font-semibold">Example A</td>
                             <td class="px-4 py-4 text-slate-600">JavaScript</td>
                             <td class="px-4 py-4 font-semibold">87%</td>
                             <td class="px-4 py-4">
@@ -265,7 +270,7 @@ $dashboard_link = (($_SESSION["user_role"] ?? "") === "Recruiter") ? "auth_syste
                         </tr>
 
                         <tr>
-                            <td class="px-4 py-4 font-semibold">Developer B</td>
+                            <td class="px-4 py-4 font-semibold">Example B</td>
                             <td class="px-4 py-4 text-slate-600">PHP</td>
                             <td class="px-4 py-4 font-semibold">78%</td>
                             <td class="px-4 py-4">
@@ -274,7 +279,7 @@ $dashboard_link = (($_SESSION["user_role"] ?? "") === "Recruiter") ? "auth_syste
                         </tr>
 
                         <tr>
-                            <td class="px-4 py-4 font-semibold">Developer C</td>
+                            <td class="px-4 py-4 font-semibold">Example C</td>
                             <td class="px-4 py-4 text-slate-600">Git & GitHub</td>
                             <td class="px-4 py-4 font-semibold">88%</td>
                             <td class="px-4 py-4">
@@ -337,6 +342,11 @@ $dashboard_link = (($_SESSION["user_role"] ?? "") === "Recruiter") ? "auth_syste
             <p>© 2026 SkillProof. Evidence-Based Developer Assessment Platform.</p>
 
             <div class="flex flex-wrap gap-x-5 gap-y-3">
+                <a href="/about.php" class="hover:text-white">About</a>
+                <a href="/contact.php" class="hover:text-white">Contact</a>
+                <a href="/privacy.php" class="hover:text-white">Privacy &amp; data use</a>
+                <a href="https://github.com/mdrakibmia1358/Skill_Proof" class="hover:text-white">Source code</a>
+
                 <a href="home.php" class="hover:text-white">Home</a>
                 <a href="skills.php" class="hover:text-white">Skills</a>
                 <?php if ($is_logged_in): ?>

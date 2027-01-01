@@ -15,11 +15,11 @@ def prepare(runner):
     runner.setup()
     app = runner.work / "app"
     # Deliberate allowlist: never copy or read application DB configuration.
-    for name in ("index.php", "home.php", "skills.php", "recruiter.php", "login.html",
-                 "register.html", "skills.html", "recruiter.html", "styles.css"):
+    for name in (
+        "index.php", "home.php", "skills.php", "recruiter.php",
+        "about.php", "contact.php", "privacy.php", "styles.css"
+    ):
         shutil.copy2(ROOT / name, app / name)
-    for name in ("assets", "dashboard-app"):
-        shutil.copytree(ROOT / name, app / name)
     (runner.work / "router.php").write_text('''<?php
 require __DIR__ . "/github_mock.php";
 $path = parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH);

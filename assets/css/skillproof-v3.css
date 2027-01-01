@@ -1,0 +1,130 @@
+/* SkillProof V3: presentation only. Colors and typography are shared site-wide. */
+.sp-v3 {
+  --sp-ink:#101e36; --sp-navy:#101d37; --sp-blue:#225cdb;
+  --sp-teal:#12a7a0; --sp-muted:#52647c; --sp-line:#dce4ef;
+  --sp-paper:#f4f7fb; --sp-white:#fff;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.55; -webkit-font-smoothing: antialiased;
+  background:var(--sp-paper); color:var(--sp-ink);
+}
+.sp-v3 h1,.sp-v3 h2,.sp-v3 h3 {letter-spacing:-.035em;line-height:1.18}
+.sp-v3 a,.sp-v3 button,.sp-v3 input,.sp-v3 textarea,.sp-v3 select {transition:background-color .16s,border-color .16s,box-shadow .16s}
+.sp-v3 :focus-visible {outline:3px solid #00a8bd;outline-offset:3px}
+.sp-v3 .sp-mark {display:block;width:44px;height:44px;object-fit:contain;flex:none;background:white;border-radius:12px;padding:3px}
+.sp-v3 .sp-brand {display:inline-flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.045em}
+.sp-v3 .sp-brand-large {font-size:2.15rem;line-height:1.2}
+.sp-v3 .sp-brand-large .sp-mark {width:62px;height:62px}
+.sp-v3 .bg-blue-600 {background-color:var(--sp-blue)}
+.sp-v3 .bg-blue-600:hover:is(a,button) {background-color:#194dc3}
+.sp-v3 .text-slate-500 {color:var(--sp-muted)}
+.sp-v3 .text-slate-400 {color:#667891}
+.sp-v3 .border-slate-200 {border-color:var(--sp-line)}
+.sp-v3 .shadow-sm {box-shadow:0 2px 12px #1c36520a}
+.sp-v3 .shadow-2xl {box-shadow:0 18px 55px #10274618}
+.sp-v3 .rounded-3xl {border-radius:22px}
+.sp-v3 .rounded-xl {border-radius:12px}
+.sp-v3 .bg-blue-50 {background:#edf5ff}
+.sp-v3 input:not([type=hidden]):not([type=checkbox]):not([type=radio]),.sp-v3 textarea,.sp-v3 select {min-height:46px}
+.sp-v3 input:not([readonly]):focus,.sp-v3 textarea:focus,.sp-v3 select:focus {border-color:var(--sp-blue);box-shadow:0 0 0 3px #225cdb1a}
+.sp-v3 input[readonly] {background:#eef2f7;color:#465b74}
+.sp-v3 button[type=submit],.sp-v3 a.bg-blue-600 {min-height:44px}
+.sp-v3 a.bg-blue-600 {display:inline-flex;align-items:center;justify-content:center}
+.sp-public > header,.sp-auth > header {background:#fff;color:var(--sp-ink);border-bottom:1px solid var(--sp-line);box-shadow:0 2px 12px #10274609}
+.sp-public > header a:not(.bg-blue-600):not(.bg-red-600),.sp-auth > header a:not(.bg-blue-600):not(.bg-red-600) {color:#34465f}
+.sp-public > header h1,.sp-auth > header h1 {color:var(--sp-ink);font-size:1.35rem;letter-spacing:-.045em}
+.sp-public > header nav,.sp-auth > header nav {padding-top:12px;padding-bottom:12px}
+.sp-public > header #menuButton,.sp-auth > header #menuButton {background:#eaf0fa;color:var(--sp-ink)}
+.sp-public > header #mobileMenu,.sp-auth > header #mobileMenu {border-color:var(--sp-line)}
+.sp-public > aside {font-size:.8rem;line-height:1.5;background:#edf5ff}
+.sp-public > section.bg-gradient-to-br,.sp-login-layout > section:first-child {background:radial-gradient(ellipse at 90% 0%,#1d467d 0%,transparent 55%),linear-gradient(130deg,#101d37,#142e55 85%)}
+.sp-public > section.bg-gradient-to-br .text-slate-300,.sp-login-layout > section:first-child .text-slate-300 {color:#c6d5e9}
+.sp-public > section.bg-gradient-to-br h2 {font-size:clamp(2.25rem,4.1vw,3.75rem);line-height:1.12}
+.sp-public > section.bg-gradient-to-br .bg-white:not(.sp-preview) {color:var(--sp-ink)}
+.sp-home .sp-hero {position:relative}
+.sp-home .sp-hero > div {padding-top:clamp(3rem,6vw,5.5rem);padding-bottom:clamp(3rem,6vw,5.5rem);gap:clamp(2rem,5vw,5rem)}
+.sp-home .sp-accent {color:#79e3df}
+.sp-home .sp-preview {padding:clamp(1.25rem,2.5vw,2.1rem);border:1px solid #dce8f5;box-shadow:0 26px 64px #030d2538}
+.sp-home .sp-preview .h-2.bg-green-500 {background:#12a7a0}
+.sp-home .sp-hero-details > div {background:#ffffff09;border-color:#ffffff25;padding:12px}
+.sp-home .sp-hero-details p:first-child {font-size:1.05rem;letter-spacing:-.02em}
+.sp-public footer,.sp-auth footer {background:#101d37;color:#b7c8df}
+.sp-public footer .text-slate-400,.sp-auth footer .text-slate-400 {color:#b7c8df}
+.sp-login-layout {max-width:1440px;margin:32px auto;min-height:calc(100svh - 140px);padding:0 24px;gap:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.sp-login-layout > section:first-child {border-radius:24px 0 0 24px;padding:clamp(2rem,4vw,4rem);gap:3rem}
+.sp-login-layout > section:first-child .grid > div {padding:14px;min-width:0}
+.sp-login-layout > section:first-child .grid p:first-child {font-size:1.05rem}
+.sp-login-layout > section:last-child {background:#fff;border-radius:0 24px 24px 0;border:1px solid var(--sp-line);padding:clamp(1.5rem,3vw,3rem)}
+.sp-login-layout > section:last-child > div {max-width:480px}
+.sp-login .sp-auth-card {border:0;box-shadow:none;padding:0}
+.sp-auth .sp-auth-card > div:first-child {text-align:left}
+.sp-auth .sp-auth-card h2 {font-size:clamp(1.7rem,3vw,2.2rem);color:var(--sp-ink)}
+.sp-auth .sp-auth-card .bg-blue-50 {font-size:.82rem;border-left:3px solid var(--sp-blue)}
+.sp-register main > section {max-width:1120px;gap:clamp(2rem,5vw,5rem)}
+.sp-register main > section > div:first-child {align-self:start;padding-top:2rem}
+.sp-register main > section > div:first-child > h2 {font-size:clamp(2.2rem,4vw,3.65rem)}
+.sp-dashboard {background:#f3f6fb}
+.sp-dashboard > div > aside {background:#101d37;border-right:1px solid #23344d;color:#d6e0ed}
+.sp-dashboard .sp-sidebar-brand {padding:24px 16px 20px}
+.sp-dashboard .sp-sidebar-brand .sp-brand {color:white;font-size:1.45rem}
+.sp-dashboard .sp-sidebar-brand .sp-mark {width:38px;height:38px}
+.sp-dashboard .sp-sidebar-brand p {font-size:11px;color:#aabbd0;margin-top:10px}
+.sp-dashboard > div > aside nav {padding:12px}
+.sp-dashboard > div > aside nav a {border-radius:9px;font-weight:500}
+.sp-dashboard > div > aside nav a.bg-blue-600 {display:block;background:#225cdb;color:white;font-weight:700}
+.sp-dashboard > div > aside .bg-red-600 {background:#263a55;color:#fff;border:1px solid #52647c}
+.sp-dashboard > div > aside .bg-red-600:hover {background:#8b283d}
+.sp-dashboard main > aside {margin:0;border-radius:0;border:0;border-bottom:1px solid var(--sp-line);font-size:.8rem}
+.sp-dashboard main > header {padding-top:20px;padding-bottom:20px}
+.sp-dashboard main > section > div.bg-gradient-to-r {background:radial-gradient(ellipse at 90% 0%,#225b84,transparent 65%),linear-gradient(115deg,#15366b,#101d37);box-shadow:none}
+.sp-dashboard .sp-kpis > div {position:relative;overflow:hidden;min-width:0}
+.sp-dashboard .sp-kpis > div::before {content:"";position:absolute;inset:0 auto 0 0;width:4px;background:#225cdb}
+.sp-dashboard .sp-kpis > div:nth-child(2)::before {background:#3588dd}
+.sp-dashboard .sp-kpis > div:nth-child(3)::before {background:#12a7a0}
+.sp-dashboard .sp-kpis h3 {font-variant-numeric:tabular-nums;font-size:2.1rem}
+.sp-dashboard table {min-width:700px;border-collapse:collapse}
+.sp-recruiter table {min-width:800px}
+.sp-dashboard table th {background:#eef2f8;color:#4c5d72;letter-spacing:.035em;white-space:nowrap}
+.sp-dashboard table td {vertical-align:middle;line-height:1.45;overflow-wrap:anywhere}
+.sp-dashboard table tbody tr:hover {background:#f5f8ff}
+.sp-dashboard table td span.rounded-full {display:inline-block;white-space:nowrap;line-height:1.4}
+.sp-dashboard #skills table td:nth-child(3) {white-space:nowrap}
+.sp-dashboard #skills table td:nth-child(4) {min-width:220px}
+.sp-dashboard .sp-score-layout {align-items:start}
+.sp-profile {background:#101d37;color:#edf3ff}
+.sp-profile header .text-slate-400 {color:#b1c2d9}
+.sp-profile .text-slate-400 {color:#a8bad2}
+.sp-profile .bg-blue-50 .text-slate-400 {color:#52647c}
+.sp-privacy article {line-height:1.8}
+@media(max-width:1023px){
+ .sp-login-layout {display:block;padding:0 16px;margin:20px auto;min-height:auto}
+ .sp-login-layout > section:last-child {border-radius:22px;padding:clamp(1.25rem,4vw,2rem)}
+ .sp-register main > section > div:first-child {padding-top:0}
+ .sp-dashboard main > div.lg\:hidden {background:#101d37}
+ .sp-dashboard main .sp-mark {width:38px;height:38px}
+}
+@media(max-width:639px){
+ .sp-v3 .sp-mark {width:38px;height:38px}
+ .sp-public > header h1,.sp-auth > header h1 {font-size:1.2rem}
+ .sp-public > section.bg-gradient-to-br h2 {font-size:2.25rem}
+ .sp-home .sp-hero-details {grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .sp-home .sp-hero-details > div {display:block;padding:10px;overflow-wrap:anywhere}
+ .sp-home .sp-hero-details p:first-child {font-size:.92rem}
+ .sp-dashboard .sp-kpis {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .sp-dashboard .sp-kpis > div {padding:14px}
+ .sp-dashboard .sp-kpis h3 {font-size:1.8rem}
+ .sp-dashboard .sp-kpis p {font-size:.72rem}
+ .sp-dashboard .sp-kpis p.rounded-full {padding:3px 7px}
+}
+@media(prefers-reduced-motion:reduce){.sp-v3 *{transition:none!important}}
+
+/* Public project information pages. */
+.sp-information .sp-information-hero {
+  background: radial-gradient(ellipse at 90% 0%,#1d467d 0%,transparent 55%),linear-gradient(130deg,#101d37,#142e55 85%);
+}
+.sp-information .sp-information-hero .text-slate-300 {color:#c6d5e9}
+.sp-information main article {line-height:1.75}
+.sp-information footer a:focus-visible,.sp-information footer a:hover {color:#fff}
+
+@media(min-width:640px) {
+ .sp-public > header .sp-mark,.sp-auth > header .sp-mark {width:50px;height:50px;padding:0}
+}

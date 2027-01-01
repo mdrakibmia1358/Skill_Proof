@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once __DIR__ . "/session.php";
+sp_start_session();
 require_once __DIR__ . "/csrf.php";
 
 $error_message = "";
@@ -23,22 +24,22 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !sp_csrf_verify($_POST["csrf_token"
 } elseif ($_SERVER["REQUEST_METHOD"] === "POST") {
     require_once __DIR__ . "/db_connect.php";
 
-    $full_name = trim($_POST["fullName"] ?? "");
-    $email     = trim(filter_input(INPUT_POST, "email", FILTER_SANITIZE_EMAIL) ?? "");
-    $github    = trim($_POST["github"] ?? "");
-    $password  = $_POST["password"] ?? "";
+    $full_name = (is_string($_POST["fullName"] ?? null) ? trim($_POST["fullName"]) : "");
+    $email     = (is_string($_POST["email"] ?? null) ? trim($_POST["email"]) : "");
+    $github    = (is_string($_POST["github"] ?? null) ? trim($_POST["github"]) : "");
+    $password  = (is_string($_POST["password"] ?? null) ? $_POST["password"] : "");
     // Public registration can only create developer accounts. Recruiter accounts
     // are provisioned separately through an authorized process.
     $role      = "Developer";
 
-    if (strlen($full_name) < 3) {
-        $error_message = "Full name should contain at least 3 characters.";
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    if (strlen($full_name) < 3 || strlen($full_name) > 100) {
+        $error_message = "Full name should contain 3 to 100 bytes.";
+    } elseif (strlen($email) > 150 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error_message = "Please provide a valid email address.";
-    } elseif (strlen($github) < 3) {
-        $error_message = "GitHub username should contain at least 3 characters.";
-    } elseif (strlen($password) < 8) {
-        $error_message = "Password must be at least 8 characters long.";
+    } elseif (strlen($github) < 3 || strlen($github) > 100) {
+        $error_message = "GitHub username should contain 3 to 100 characters.";
+    } elseif (strlen($password) < 8 || strlen($password) > 72 || strpos($password, "\0") !== false) {
+        $error_message = "Password must be 8 to 72 bytes long and contain no null characters.";
     } else {
         $pdo = skillproof_db();
 
@@ -61,6 +62,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !sp_csrf_verify($_POST["csrf_token"
                 $new_user_id = (int) $pdo->lastInsertId();
 
                 // Auto-login immediately after successful registration
+                $_SESSION = [];
                 session_regenerate_id(true);
                 $_SESSION["user_email"]    = $email;
                 $_SESSION["user_role"]     = $role;
@@ -92,18 +94,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !sp_csrf_verify($_POST["csrf_token"
     <title>SkillProof - Create Account</title>
     <link rel="stylesheet" href="../assets/css/tailwind.css?v=20261110">
     <script src="../assets/js/navigation.js?v=20261110" defer></script>
+    <link rel="stylesheet" href="/assets/css/skillproof-v3.css?v=3">
+    <link rel="icon" type="image/png" href="/assets/brand/skillproof-mark.png">
 </head>
 
-<body class="bg-slate-50 text-slate-800 font-sans">
+<body class="sp-v3 sp-auth sp-register bg-slate-50 text-slate-800 font-sans">
 
     <!-- Navigation -->
     <header class="bg-slate-950 text-white sticky top-0 z-50 shadow-lg">
         <nav class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
 
             <a href="/home.php" class="flex min-w-0 items-center gap-2 sm:gap-3">
-                <div class="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-2xl bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-900/30">
-                    <span class="text-white font-extrabold text-lg">SP</span>
-                </div>
+                <img class="sp-mark" src="/assets/brand/skillproof-mark.png" alt="" width="44" height="44">
 
                 <div>
                     <h1 class="text-xl sm:text-2xl font-extrabold tracking-wide leading-none">SkillProof</h1>
@@ -149,17 +151,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !sp_csrf_verify($_POST["csrf_token"
                 </span>
 
                 <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-950 leading-tight">
-                    Create your trusted SkillProof profile.
+                    Build your developer evidence profile.
                 </h2>
 
                 <p class="mt-5 text-slate-600 leading-8 max-w-xl">
-                    Join SkillProof to organize your technical skills, submit real evidence,
-                    and build a recruiter-ready developer profile.
+                    Organize your technical skills around public GitHub repository evidence. Review assessment results and learning gaps from your own dashboard.
                 </p>
             </div>
 
             <!-- Register Card -->
-            <div class="min-w-0 bg-white rounded-3xl shadow-2xl border border-slate-200 p-5 sm:p-8">
+            <div class="sp-auth-card min-w-0 bg-white rounded-3xl shadow-2xl border border-slate-200 p-5 sm:p-8">
                 <div class="text-center mb-7">
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-blue-950">Create Account</h2>
                     <p class="text-sm text-slate-500 mt-2">
@@ -173,6 +174,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !sp_csrf_verify($_POST["csrf_token"
                         <?php echo safe_output($error_message); ?>
                     </div>
                 <?php endif; ?>
+                    <div class="bg-blue-50 border border-slate-200 rounded-xl p-4 mb-5 text-sm text-slate-700">
+                        <p class="font-bold">SkillProof academic project prototype</p>
+                        <p class="mt-2">This is a SkillProof account, not a GitHub sign-in. SkillProof is an independent project and is not affiliated with GitHub.</p>
+                        <p class="mt-2">Use a unique password for your SkillProof account. Never enter your GitHub, email, university, or any other service's password here.</p>
+                        <p class="mt-2">GitHub profile ownership is not verified. <a href="/privacy.php" class="text-blue-700 font-bold underline">Read our privacy &amp; data use notice.</a></p>
+                        <p class="mt-2"><a href="/about.php" class="text-blue-700 font-bold underline">About SkillProof</a> · <a href="/contact.php" class="text-blue-700 font-bold underline">Contact information</a></p>
+                    </div>
 
                 <form id="registerForm" action="register.php" method="POST" class="space-y-5" novalidate>
                     <input type="hidden" name="csrf_token" value="<?php echo safe_output($csrf_token); ?>">
@@ -191,7 +199,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !sp_csrf_verify($_POST["csrf_token"
                             placeholder="Enter your full name"
                         >
                         <p id="nameMessage" class="text-xs text-slate-400 mt-2">
-                            Use your real name for a trusted profile.
+                            Use a name you are comfortable sharing with authorized recruiters.
                         </p>
                     </div>
 
@@ -228,7 +236,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !sp_csrf_verify($_POST["csrf_token"
                             placeholder="Enter your GitHub username"
                         >
                         <p id="githubMessage" class="text-xs text-slate-400 mt-2">
-                            This will be used as skill evidence reference.
+                            Only enter a public GitHub username you are authorized to use. Ownership is not verified.
                         </p>
                     </div>
 
@@ -242,7 +250,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !sp_csrf_verify($_POST["csrf_token"
                             name="password"
                             required
                             class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none transition"
-                            placeholder="Create a password"
+                            placeholder="Create a SkillProof-only password"
                         >
 
                         <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -265,6 +273,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !sp_csrf_verify($_POST["csrf_token"
                         </div>
                     </div>
 
+                    <p class="text-sm text-slate-600">By creating an account, you understand that authorized recruiter accounts may view your profile details, email address and assessment results, including in downloadable reports.</p>
                     <button
                         type="submit"
                         class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-blue-900/20"
@@ -335,7 +344,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !sp_csrf_verify($_POST["csrf_token"
 
         fullName.addEventListener("input", function () {
             setInputState(fullName, nameMessage, fullName.value.trim().length >= 3,
-                "Name looks good.", "Full name should contain at least 3 characters.");
+                "Name looks good.", "Full name should contain 3 to 100 bytes.");
         });
 
         email.addEventListener("input", function () {
@@ -345,7 +354,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !sp_csrf_verify($_POST["csrf_token"
 
         github.addEventListener("input", function () {
             setInputState(github, githubMessage, github.value.trim().length >= 3,
-                "GitHub username looks good.", "GitHub username should contain at least 3 characters.");
+                "GitHub username looks good.", "GitHub username should contain 3 to 100 characters.");
         });
 
         showPassword.addEventListener("change", function () {
@@ -396,9 +405,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !sp_csrf_verify($_POST["csrf_token"
             const githubOk = github.value.trim().length >= 3;
             const passwordOk = password.value.length >= 8;
 
-            setInputState(fullName, nameMessage, nameOk, "Name looks good.", "Full name should contain at least 3 characters.");
+            setInputState(fullName, nameMessage, nameOk, "Name looks good.", "Full name should contain 3 to 100 bytes.");
             setInputState(email, emailMessage, emailOk, "Valid email format.", "Use a valid email format, for example student@university.edu");
-            setInputState(github, githubMessage, githubOk, "GitHub username looks good.", "GitHub username should contain at least 3 characters.");
+            setInputState(github, githubMessage, githubOk, "GitHub username looks good.", "GitHub username should contain 3 to 100 characters.");
 
             if (!(nameOk && emailOk && githubOk && passwordOk)) {
                 event.preventDefault();

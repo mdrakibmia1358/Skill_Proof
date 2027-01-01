@@ -35,7 +35,8 @@ function skillproof_db(): PDO {
         ]);
     } catch (PDOException $e) {
         http_response_code(500);
-        die("Database connection failed. Please verify MySQL is running and schema.sql has been imported.");
+        error_log("SkillProof database connection failed.");
+        die("Service temporarily unavailable. Please try again later.");
     }
 
     return $pdo;

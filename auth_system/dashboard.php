@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once __DIR__ . "/session.php";
+sp_start_session();
 
 header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
 header("Pragma: no-cache");
@@ -15,22 +16,6 @@ if (($_SESSION["user_role"] ?? "") === "Recruiter") {
     exit();
 }
 
-$timeout_duration = 300;
-
-if (
-    isset($_SESSION["last_activity"]) &&
-    (time() - $_SESSION["last_activity"]) > $timeout_duration
-) {
-    session_unset();
-    session_destroy();
-    session_id("");
-    session_start();
-    $_SESSION["login_flash"] = "Session timed out due to inactivity";
-    header("Location: login.php");
-    exit();
-}
-
-$_SESSION["last_activity"] = time();
 
 require_once __DIR__ . "/engine/skillproof_engine.php";
 require_once __DIR__ . "/csrf.php";
@@ -247,15 +232,17 @@ $masked_session_id = session_id() !== "" ? substr(session_id(), 0, 8) . "••�
     <title>SkillProof - Developer Dashboard</title>
     <link rel="stylesheet" href="../assets/css/tailwind.css?v=20261110">
     <script src="../assets/js/navigation.js?v=20261110" defer></script>
+    <link rel="stylesheet" href="/assets/css/skillproof-v3.css?v=3">
+    <link rel="icon" type="image/png" href="/assets/brand/skillproof-mark.png">
 </head>
 
-<body class="bg-slate-100 text-slate-900">
+<body class="sp-v3 sp-dashboard sp-developer bg-slate-100 text-slate-900">
 
 <div class="min-h-screen flex">
 
     <aside class="w-64 bg-slate-950 text-white fixed top-0 left-0 h-full hidden lg:flex flex-col overflow-y-auto">
-        <div class="p-6 border-b border-slate-800">
-            <h1 class="text-2xl font-extrabold">SkillProof</h1>
+        <div class="p-6 border-b border-slate-800 sp-sidebar-brand">
+            <h1 class="sp-brand text-2xl font-extrabold"><img class="sp-mark" src="/assets/brand/skillproof-mark.png" alt="" width="44" height="44"><span>SkillProof</span></h1>
             <p class="text-xs text-slate-400 mt-1">Evidence-based developer assessment</p>
         </div>
 
@@ -281,10 +268,14 @@ $masked_session_id = session_id() !== "" ? substr(session_id(), 0, 8) . "••�
     </aside>
 
     <main class="min-w-0 flex-1 lg:ml-64">
+        <aside class="bg-blue-50 border border-slate-200 rounded-xl p-4 mb-5 text-sm text-slate-700">
+            Academic prototype: assessments are automated estimates from public GitHub evidence; account ownership is not verified. Scores do not establish professional qualifications.
+            <a href="/privacy.php" class="font-bold text-blue-700 underline">Privacy &amp; data use</a>
+        </aside>
 
         <div class="lg:hidden bg-slate-950 text-white">
             <div class="px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-                <a href="../home.php" class="text-xl font-extrabold">SkillProof</a>
+                <a href="../home.php" class="sp-brand text-xl font-extrabold"><img class="sp-mark" src="/assets/brand/skillproof-mark.png" alt="" width="44" height="44"><span>SkillProof</span></a>
                 <button id="menuButton" type="button" aria-controls="mobileMenu" aria-expanded="false" aria-label="Toggle dashboard navigation" data-menu-breakpoint="1024" class="min-h-11 bg-slate-800 px-4 py-2 rounded-lg text-sm font-bold">Menu</button>
             </div>
             <nav id="mobileMenu" aria-label="Dashboard navigation" class="hidden lg:hidden border-t border-slate-800 p-4 space-y-2 text-sm">
@@ -328,7 +319,7 @@ $masked_session_id = session_id() !== "" ? substr(session_id(), 0, 8) . "••�
             </div>
 
             <div id="github" class="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-sm">
-                <h3 class="text-xl font-extrabold">Connect GitHub Account</h3>
+                <h3 class="text-xl font-extrabold">Analyze public GitHub evidence</h3>
                 <p class="text-sm text-slate-500 mt-1">
                     Your profile username is used for manual analysis. Dashboard loads never contact GitHub.
                 </p>
@@ -363,7 +354,7 @@ $masked_session_id = session_id() !== "" ? substr(session_id(), 0, 8) . "••�
                         </button>
                     </form>
                     <p class="text-xs text-slate-400 mt-2">
-                        Locked to the GitHub account on your profile. To verify a different account,
+                        Locked to the GitHub account on your profile. To analyze a different username,
                         update it under <a href="profile.php" class="underline">My Profile</a> first.
                     </p>
                 <?php endif; ?>
@@ -388,7 +379,7 @@ $masked_session_id = session_id() !== "" ? substr(session_id(), 0, 8) . "••�
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="sp-kpis grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 <?php foreach ($summaryCards as $card): ?>
                     <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-sm">
                         <p class="text-xs font-bold uppercase tracking-wide text-slate-500">
@@ -404,7 +395,7 @@ $masked_session_id = session_id() !== "" ? substr(session_id(), 0, 8) . "••�
                 <?php endforeach; ?>
             </div>
 
-            <div class="grid grid-cols-1 xl:grid-cols-3 gap-6" id="skills">
+            <div class="sp-score-layout grid grid-cols-1 xl:grid-cols-3 gap-6" id="skills">
 
                 <div class="xl:col-span-2 bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
                     <div class="p-4 sm:p-6 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">

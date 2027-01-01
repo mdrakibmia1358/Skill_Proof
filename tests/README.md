@@ -44,10 +44,23 @@ python3 tests/integration.py --mariadb-basedir /path/to/private-mariadb/usr
 
 For private shared libraries, set `LD_LIBRARY_PATH` to that prefix's library directory. These tests need permission to create local sockets. They do not install packages or start a system service.
 
-The runner starts a fresh MariaDB instance with `--no-defaults`, a temporary data directory, a private Unix socket and networking disabled. It imports only the DDL from `schema.sql`, excluding seed data. It copies an explicit set of application files into a temporary directory and supplies a separate `db_connect.php`; the application's database configuration and production data are never read. Sessions and synthetic accounts are disposable. Both servers stop and all temporary files are removed on exit; `--keep-temp` retains synthetic artifacts for debugging.
+The runner starts a fresh MariaDB instance with `--no-defaults`, a temporary data directory, a private Unix socket and networking disabled. It imports the DDL from `schema.sql`, excluding seed data, and applies `database/01-add-login-rate-limits.sql`. It copies an explicit set of application files into a temporary directory and supplies a separate `db_connect.php`; the application's database configuration and production data are never read. Sessions and synthetic accounts are disposable. Both servers stop and all temporary files are removed on exit; `--keep-temp` retains synthetic artifacts for debugging.
 
 The PHP server binds only to loopback. Test-local cURL mocks supply every GitHub response and record requests. Native cURL functions and HTTP(S) stream wrappers are disabled in that server, and unknown mock URLs fail immediately. No GitHub token is passed. A real MariaDB trigger injects a late insert failure so transaction rollback is verified against actual InnoDB tables.
 
 The suite reports each passed scenario separately. It covers registration, login/logout and recruiter access, dashboard GET/refresh, authenticated manual POST, CSRF and POST replay, saved analysis rows, repository-detail 403/429/network/required-404/invalid-JSON failures, optional 404s, avoided workflow requests, rollback, session flash messages and cross-user access boundaries.
 
 Expected absence is limited to README/workflow HTTP 404s. Required root-contents/languages 404s abort the attempt, including repositories whose contents cannot be read because they are empty or unavailable. Existing scores remain saved. The original one-page limit of 100 repositories and detailed sample of 20 are unchanged. Workflow lookups are skipped only when a root listing below GitHub's [1,000-entry contents limit](https://docs.github.com/en/rest/repos/contents#get-repository-content) proves `.github` absent; the README endpoint remains authoritative.
+
+
+## V3.2 Additional Regression Fixtures
+
+Run the empty-repository compatibility test without native cURL:
+
+    php -d disable_functions=curl_init,curl_setopt_array,curl_exec,curl_getinfo,curl_error,curl_close tests/engine_empty_repository_v32.php
+
+Generate a synthetic PDF layout fixture outside the web root:
+
+    php tests/report_layout_smoke.php /tmp/skillproof-layout-smoke.pdf
+
+Use synthetic accounts and an isolated test database for integration tests.
