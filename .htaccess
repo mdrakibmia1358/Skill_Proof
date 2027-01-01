@@ -1,5 +1,10 @@
 Options -Indexes
-# Block direct downloads of development/database files if accidentally uploaded.
-<FilesMatch "\.(sql|md|sh|log)$">
+# Prevent direct access to hidden configuration files.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+# Prevent direct downloads of database and development files,
+# including common backup files and uppercase extensions.
+<FilesMatch "(?i)(\.(sql|md|sh|log|bak|backup|old|orig|swp|zip|tar|gz|7z|rar|ini|conf|env)$|~$)">
     Require all denied
 </FilesMatch>

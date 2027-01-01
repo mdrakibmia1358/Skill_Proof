@@ -1,83 +1,102 @@
-# SkillProof: deploy the PHP + MySQL application
+# SkillProof V3.2 — Deployment Guide
 
-This repository is a plain PHP + MySQL website. **Do not deploy the entire
-application as a Vercel/Netlify static site**: server-side authentication and
-SQL access will not work.
+SkillProof requires PHP and MySQL/MariaDB. Static-only hosting cannot
+provide the application's authentication or database functionality.
 
-## Free demonstration host: InfinityFree
+## Fresh installation
 
-1. Create an account at https://www.infinityfree.com/, and create a hosting
-   account with a free subdomain. Open its Control Panel.
-2. In **MySQL Databases**, create a database named `skillproof`.
-   Copy the **full assigned database name**, **MySQL hostname**, and **database
-   username**, plus the **hosting account's MySQL password**. The DB host is
-   not `localhost` on InfinityFree.
-3. Open **phpMyAdmin**, select the new database, choose **Import**, and import
-   `deployment/schema-production.sql`. **Never import `schema.sql` into a
-   live database**: it includes destructive DROP statements and known demo users.
-4. In a local copy, duplicate `auth_system/db_config.example.php` as
-   `auth_system/db_config.local.php`. Insert the four real MySQL details.
-   Do **not** commit, upload to GitHub, post, or share this secret file.
-5. Using InfinityFree File Manager or FTP, upload to the website's `htdocs/`
-   directory:
-   - `index.php`, `home.php`, `skills.php`, `recruiter.php`, `styles.css`
-   - `assets/css/tailwind.css` and `assets/js/navigation.js` (preserve these folders)
-   - the entire `auth_system/` folder, including `.htaccess`, `vendor/`,
-     and your local `db_config.local.php` file.
-   - Optional: additional static demo HTML and `dashboard-app/` files.
-   Do not upload Git history, original schema.sql, README, or documents.
-6. Verify URLs on your actual subdomain:
-   - `/` displays homepage
-   - `/auth_system/register.php` creates a new developer account
-   - `/auth_system/login.php` logs in
-   - `/auth_system/dashboard.php` displays analysis
-   - `/auth_system/logout.php` logs out
-7. Confirm `/auth_system/db_config.local.php` is **403 Forbidden**.
-   If it isn't blocked, remove the secret file from the web directory and
-   correct the `.htaccess` rule before accepting users.
+1. Create a new database in the hosting control panel.
+2. Import `deployment/schema-production.sql`.
+3. Import `database/01-add-login-rate-limits.sql`.
+4. Configure the application's database connection using
+   `auth_system/db_config.example.php` as a template for
+   `auth_system/db_config.local.php`.
+5. Use the actual host-assigned database hostname, database name,
+   username and password. InfinityFree's database host is not localhost
+   on the live hosting account.
+6. Keep real credentials private and outside Git version control.
+7. Verify HTTPS before accepting account credentials.
 
-## Operational notes
-- This is a student prototype, not a security-audited production service.
-- GitHub API requests from the PHP engine may encounter rate limits or
-  hosting resource limits. Test GitHub skill analysis after registration.
-- SSL/HTTPS should be enabled for the subdomain before collecting credentials.
-- Free shared hosting is for demonstrations and low usage; check host terms.
-- Automatic deployment from GitHub is **not** configured for InfinityFree.
-  Upload changed files again via FTP/File Manager when you update the website.
-- Do not publicly expose demonstration passwords or import seed users.
-- Never run a DROP-based schema import against user data; make backups and use
-  migrations to change schema in the future.
+## Upgrade an existing installation
 
-## Uploading the mobile/CSS update to an existing InfinityFree site
+1. Create a fresh, private backup of all website files and the database.
+2. Check the existing database schema and confirm the correct database.
+3. Apply `database/01-add-login-rate-limits.sql` only if required.
+4. Never import the development `schema.sql` into an existing live
+   database. It contains destructive development setup statements.
+5. Preserve existing user data and production database configuration.
+6. Review host-specific access rules before replacing `.htaccess`.
 
-The production stylesheet is already compiled at `assets/css/tailwind.css`.
-InfinityFree only serves that file; it does not need Node.js or npm.
+## Runtime files to deploy
 
-Upload these changed runtime files into the existing `htdocs/`, preserving paths:
+Upload only the intended application files, preserving their paths:
 
-- `assets/css/tailwind.css`
+- Root `.htaccess`
+- `index.php`, `home.php`, `skills.php`, `recruiter.php`
+- `about.php`, `contact.php`, `privacy.php`, `styles.css`
+- Compiled `assets/css/tailwind.css`
+- `assets/css/skillproof-v3.css`
 - `assets/js/navigation.js`
-- `home.php`, `skills.php`, `recruiter.php`
-- `auth_system/login.php`, `auth_system/register.php`, `auth_system/dashboard.php`
-- `auth_system/recruiter_dashboard.php`, `auth_system/profile.php`
-- If the legacy demo pages are hosted: `login.html`, `register.html`, `skills.html`,
-  `recruiter.html`, `styles.css`, `dashboard-app/index.html`, `dashboard-app/app.js`
+- `assets/brand/skillproof-mark.png`
+- Runtime PHP files, access rules, engine and vendor files
+  under `auth_system/`
 
-Upload the CSS and JavaScript first, then the pages that reference them. Keep the
-existing database configuration, `.htaccess`, vendor files and user data as they
-are; this update requires no SQL import or migration. The legacy HTML registration
-and dashboard demos keep their original client-only behavior; real accounts use
-`auth_system/register.php` and `auth_system/login.php`.
+Preserve the existing private database configuration and Google ownership
+verification file when upgrading. Do not upload the example configuration
+to the public runtime directory.
 
-Do not upload `node_modules/`, `tests/`, npm manifests, Tailwind configuration,
-`assets/css/tailwind.input.css`, or development reports. These are build/test inputs.
+Do not upload Git history, database backups, development schemas,
+SQL migrations, tests, npm files, logs or project documentation to htdocs.
 
-After uploading, open `/assets/css/tailwind.css?v=20261110` and
-`/assets/js/navigation.js?v=20261110` on the live domain. Both must return HTTP 200
-with CSS/JavaScript content. Hard-refresh the homepage and account pages, verify
-there are no `cdn.tailwindcss.com` requests, and try the Menu button at phone and
-tablet widths. Tables deliberately scroll inside their cards on small screens.
+The old standalone HTML demo files and dashboard-app directory are not
+part of V3.2. Remove them from hosting only after confirming the backup
+and checking that they are not used by any legitimate live feature.
 
-For later design changes, run `npm ci` then `npm run build:css` locally and upload
-the rebuilt stylesheet along with the changed pages. Update the `?v=20261110`
-asset version consistently in page links when publishing a new asset revision.
+## Local verification
+
+Use a separate database and synthetic test accounts.
+
+Check registration, authentication, role authorization, CSRF, login
+rate limits, session expiry and rotation, saved analysis persistence,
+PDF reports and database integrity.
+
+Use isolated Apache HTTPS staging to verify cookie flags and access
+restrictions. PHP's built-in server is for local development and does
+not enforce Apache .htaccess rules.
+
+## Live verification
+
+After a controlled deployment, verify:
+
+- Homepage and public project information pages
+- Both login.php and login.php?i=1
+- Compiled local CSS and JavaScript
+- HTTPS and secure session cookie policy
+- Authenticated Developer and Recruiter access
+- Unauthorized report access blocking
+- PDF response cache policy
+- Sensitive files and directory listing restrictions
+- Unexpected files, redirects and server errors
+
+The project does not currently advertise a public support mailbox
+or private account-support service. Do not represent demo contact
+information as a working support channel. Resolve account-data handling
+and support arrangements before unrestricted public registration.
+
+## Google Safe Browsing
+
+A local test pass or Search Console live URL accessibility check is
+not security clearance.
+
+Investigate the site-wide issue, fix the actual live content and verify
+the results before requesting a security review through Search Console.
+Do not submit repeated review requests while a review is pending.
+
+Official guidance:
+https://support.google.com/webmasters/answer/9044101
+
+InfinityFree does not automatically deploy this repository. GitHub
+updates and website file uploads are separate operations.
+
+SkillProof is an academic prototype, not a security-certified
+production service.

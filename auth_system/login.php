@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once __DIR__ . "/session.php";
+sp_start_session();
 require_once __DIR__ . "/csrf.php";
 
 $error_message = "";
@@ -21,37 +22,46 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if (!sp_csrf_verify($_POST["csrf_token"] ?? "")) {
         $error_message = "Your session expired. Please try logging in again.";
     } else {
-    $email = trim(filter_input(INPUT_POST, "email", FILTER_SANITIZE_EMAIL) ?? "");
-    $password = $_POST["password"] ?? "";
+        $email = is_string($_POST["email"] ?? null) ? trim($_POST["email"]) : "";
+        $password = is_string($_POST["password"] ?? null) ? $_POST["password"] : "";
 
-    if (empty($email) || empty($password)) {
-        $error_message = "All form fields are mandatory.";
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $error_message = "Please provide a valid email format.";
-    } elseif (strlen($password) < 8) {
-        $error_message = "Security policy requires password to contain at least 8 characters.";
-    } else {
-        require_once __DIR__ . "/db_connect.php";
-        $pdo = skillproof_db();
-
-        $stmt = $pdo->prepare("SELECT user_id, full_name, email, password_hash, role FROM users WHERE email = ? LIMIT 1");
-        $stmt->execute([$email]);
-        $user = $stmt->fetch();
-
-        if ($user && password_verify($password, $user["password_hash"])) {
-            session_regenerate_id(true);
-            $_SESSION["user_email"]    = $user["email"];
-            $_SESSION["user_role"]     = $user["role"];
-            $_SESSION["login_time"]    = time();
-            $_SESSION["last_activity"] = time();
-
-            header("Location: " . ($user["role"] === "Recruiter" ? "recruiter_dashboard.php" : "dashboard.php"));
-            exit();
-        } else {
+        if ($email === "" || $password === "") {
+            $error_message = "All form fields are mandatory.";
+        } elseif (strlen($email) > 150 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $error_message = "Please provide a valid email format.";
+        } elseif (strlen($password) < 8 || strlen($password) > 4096) {
             $error_message = "Invalid credential combination. Please try again.";
+        } else {
+            require_once __DIR__ . "/db_connect.php";
+            require_once __DIR__ . "/login_rate_limit.php";
+            $pdo = skillproof_db();
 
+            try {
+                if (!sp_allow_login_attempt($pdo, $email)) {
+                    $error_message = "Too many login attempts. Please wait and try again.";
+                } else {
+                    $stmt = $pdo->prepare("SELECT user_id, full_name, email, password_hash, role FROM users WHERE email = ? LIMIT 1");
+                    $stmt->execute([$email]);
+                    $user = $stmt->fetch();
+
+                    if ($user && password_verify($password, $user["password_hash"])) {
+                        $_SESSION = [];
+                        session_regenerate_id(true);
+                        $_SESSION["user_email"] = $user["email"];
+                        $_SESSION["user_role"] = $user["role"];
+                        $_SESSION["login_time"] = time();
+                        $_SESSION["last_activity"] = time();
+                        header("Location: " . ($user["role"] === "Recruiter" ? "recruiter_dashboard.php" : "dashboard.php"));
+                        exit();
+                    }
+                    $error_message = "Invalid credential combination. Please try again.";
+                }
+            } catch (Throwable $e) {
+                http_response_code(503);
+                error_log("SkillProof login unavailable. Check database and rate-limit migration.");
+                $error_message = "Login is temporarily unavailable. Please try again later.";
+            }
         }
-    }
     }
 }
 ?>
@@ -61,12 +71,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SkillProof - Secure Login</title>
+    <title>SkillProof - Account Login</title>
     <link rel="stylesheet" href="../assets/css/tailwind.css?v=20261110">
     <script src="../assets/js/navigation.js?v=20261110" defer></script>
+    <link rel="stylesheet" href="/assets/css/skillproof-v3.css?v=3">
+    <link rel="icon" type="image/png" href="/assets/brand/skillproof-mark.png">
 </head>
 
-<body class="min-h-screen bg-slate-100 font-sans text-slate-800">
+<body class="sp-v3 sp-auth sp-login min-h-screen bg-slate-100 font-sans text-slate-800">
 
     <!-- Navigation -->
     <header class="bg-slate-950 text-white sticky top-0 z-50 shadow-lg">
@@ -74,9 +86,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             <!-- Logo -->
             <a href="/home.php" class="flex min-w-0 items-center gap-2 sm:gap-3">
-                <div class="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-2xl bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-900/30">
-                    <span class="text-white font-extrabold text-lg">SP</span>
-                </div>
+                <img class="sp-mark" src="/assets/brand/skillproof-mark.png" alt="" width="44" height="44">
 
                 <div>
                     <h1 class="text-xl sm:text-2xl font-extrabold tracking-wide leading-none">
@@ -115,12 +125,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         </div>
     </header>
 
-    <div class="min-h-screen grid grid-cols-1 lg:grid-cols-2">
+    <div class="sp-login-layout min-h-screen grid grid-cols-1 lg:grid-cols-2">
 
         <!-- Left Branding Panel -->
         <section class="hidden lg:flex bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 text-white p-12 flex-col justify-between">
             <div>
-                <h1 class="text-5xl font-extrabold tracking-wide">SkillProof</h1>
+                <div class="sp-brand sp-brand-large"><img class="sp-mark" src="/assets/brand/skillproof-mark.png" alt="" width="44" height="44"><span>SkillProof</span></div>
                 <p class="mt-4 text-blue-100 text-lg">
                     Evidence-Based Developer Assessment Platform
                 </p>
@@ -132,28 +142,27 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 </span>
 
                 <h2 class="text-4xl font-extrabold leading-tight">
-                    Verify skills with real evidence, not only CV claims.
+                    Understand skills through public project evidence.
                 </h2>
 
                 <p class="mt-6 text-slate-300 leading-7">
-                    Developers can submit skill evidence, verification records, and GitHub-based proof.
-                    Recruiters can review trusted skill profiles before making hiring decisions.
+                    Explore automated assessments of public GitHub activity, repository structure and documentation. Results are estimates, not independently verified credentials.
                 </p>
 
                 <div class="grid grid-cols-3 gap-4 mt-10">
                     <div class="bg-white/10 border border-white/10 rounded-2xl p-5">
-                        <p class="text-3xl font-extrabold">1.2K+</p>
-                        <p class="text-xs text-slate-300 mt-1">Developers</p>
+                        <p class="text-3xl font-extrabold">Profiles</p>
+                        <p class="text-xs text-slate-300 mt-1">Developer accounts</p>
                     </div>
 
                     <div class="bg-white/10 border border-white/10 rounded-2xl p-5">
-                        <p class="text-3xl font-extrabold">342</p>
-                        <p class="text-xs text-slate-300 mt-1">Verified Skills</p>
+                        <p class="text-3xl font-extrabold">Evidence</p>
+                        <p class="text-xs text-slate-300 mt-1">Public GitHub activity</p>
                     </div>
 
                     <div class="bg-white/10 border border-white/10 rounded-2xl p-5">
-                        <p class="text-3xl font-extrabold">27</p>
-                        <p class="text-xs text-slate-300 mt-1">Recruiters</p>
+                        <p class="text-3xl font-extrabold">Review</p>
+                        <p class="text-xs text-slate-300 mt-1">Recruiter dashboard</p>
                     </div>
                 </div>
             </div>
@@ -167,16 +176,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <section class="min-w-0 flex items-center justify-center px-4 sm:px-5 py-8 sm:py-10">
             <div class="w-full max-w-md">
 
-                <div class="text-center lg:hidden mb-8">
-                    <h1 class="text-4xl font-extrabold text-blue-950">SkillProof</h1>
-                    <p class="text-sm text-slate-500 mt-2">
-                        Evidence-Based Developer Assessment Platform
-                    </p>
-                </div>
 
-                <div class="min-w-0 bg-white rounded-3xl shadow-2xl border border-slate-200 p-5 sm:p-8">
+
+                <div class="sp-auth-card min-w-0 bg-white rounded-3xl shadow-2xl border border-slate-200 p-5 sm:p-8">
                     <div class="text-center mb-7">
-                        <h2 class="text-2xl sm:text-3xl font-extrabold text-blue-950">Welcome Back</h2>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-blue-950">Sign in to SkillProof</h2>
                         <p class="text-sm text-slate-500 mt-2">
                             Sign in to access your dashboard.
                         </p>
@@ -194,6 +198,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                             <?php echo safe_output($error_message); ?>
                         </div>
                     <?php endif; ?>
+                    <div class="bg-blue-50 border border-slate-200 rounded-xl p-4 mb-5 text-sm text-slate-700">
+                        <p class="font-bold">SkillProof academic project prototype</p>
+                        <p class="mt-2">This is a SkillProof account, not a GitHub sign-in. SkillProof is an independent project and is not affiliated with GitHub.</p>
+                        <p class="mt-2">Use a unique password for your SkillProof account. Never enter your GitHub, email, university, or any other service's password here.</p>
+                        <p class="mt-2">GitHub profile ownership is not verified. <a href="/privacy.php" class="text-blue-700 font-bold underline">Read our privacy &amp; data use notice.</a></p>
+                        <p class="mt-2"><a href="/about.php" class="text-blue-700 font-bold underline">About SkillProof</a> · <a href="/contact.php" class="text-blue-700 font-bold underline">Contact information</a></p>
+                    </div>
 
                     <form id="loginForm" action="login.php" method="POST" class="space-y-5" novalidate>
                         <input type="hidden" name="csrf_token" value="<?php echo safe_output($csrf_token); ?>">

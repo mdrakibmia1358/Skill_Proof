@@ -2,7 +2,8 @@
 // recruiter_dashboard.php
 // FR-8: Recruiter Dashboard and PDF Report Generation
 
-session_start();
+require_once __DIR__ . "/session.php";
+sp_start_session();
 
 header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
 header("Pragma: no-cache");
@@ -26,20 +27,6 @@ if (($_SESSION["user_role"] ?? "") !== "Recruiter") {
     exit();
 }
 
-$timeout_duration = 300;
-if (
-    isset($_SESSION["last_activity"]) &&
-    (time() - $_SESSION["last_activity"]) > $timeout_duration
-) {
-    session_unset();
-    session_destroy();
-    session_id("");
-    session_start();
-    $_SESSION["login_flash"] = "Session timed out due to inactivity";
-    header("Location: login.php");
-    exit();
-}
-$_SESSION["last_activity"] = time();
 
 $user_email = $_SESSION["user_email"];
 $pdo = skillproof_db();
@@ -133,15 +120,17 @@ $verifiedDevelopers = (int) ($verifiedDevelopersStmt->fetch()["c"] ?? 0);
     <title>SkillProof - Recruiter Dashboard</title>
     <link rel="stylesheet" href="../assets/css/tailwind.css?v=20261110">
     <script src="../assets/js/navigation.js?v=20261110" defer></script>
+    <link rel="stylesheet" href="/assets/css/skillproof-v3.css?v=3">
+    <link rel="icon" type="image/png" href="/assets/brand/skillproof-mark.png">
 </head>
 
-<body class="bg-slate-100 text-slate-900">
+<body class="sp-v3 sp-dashboard sp-recruiter bg-slate-100 text-slate-900">
 
 <div class="min-h-screen flex">
 
     <aside class="w-64 bg-slate-950 text-white fixed top-0 left-0 h-full hidden lg:flex flex-col overflow-y-auto">
-        <div class="p-6 border-b border-slate-800">
-            <h1 class="text-2xl font-extrabold">SkillProof</h1>
+        <div class="p-6 border-b border-slate-800 sp-sidebar-brand">
+            <h1 class="sp-brand text-2xl font-extrabold"><img class="sp-mark" src="/assets/brand/skillproof-mark.png" alt="" width="44" height="44"><span>SkillProof</span></h1>
             <p class="text-xs text-slate-400 mt-1">Recruiter Portal</p>
         </div>
 
@@ -160,10 +149,14 @@ $verifiedDevelopers = (int) ($verifiedDevelopersStmt->fetch()["c"] ?? 0);
     </aside>
 
     <main class="min-w-0 flex-1 lg:ml-64">
+        <aside class="bg-blue-50 border border-slate-200 rounded-xl p-4 mb-5 text-sm text-slate-700">
+            Academic prototype: assessments are automated estimates from public GitHub evidence; account ownership is not verified. Scores do not establish professional qualifications.
+            <a href="/privacy.php" class="font-bold text-blue-700 underline">Privacy &amp; data use</a>
+        </aside>
 
         <div class="lg:hidden bg-slate-950 text-white">
             <div class="px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-                <a href="../home.php" class="text-xl font-extrabold">SkillProof</a>
+                <a href="../home.php" class="sp-brand text-xl font-extrabold"><img class="sp-mark" src="/assets/brand/skillproof-mark.png" alt="" width="44" height="44"><span>SkillProof</span></a>
                 <button id="menuButton" type="button" aria-controls="mobileMenu" aria-expanded="false" aria-label="Toggle dashboard navigation" data-menu-breakpoint="1024" class="min-h-11 bg-slate-800 px-4 py-2 rounded-lg text-sm font-bold">Menu</button>
             </div>
             <nav id="mobileMenu" aria-label="Dashboard navigation" class="hidden lg:hidden border-t border-slate-800 p-4 space-y-2 text-sm">
@@ -188,13 +181,13 @@ $verifiedDevelopers = (int) ($verifiedDevelopersStmt->fetch()["c"] ?? 0);
 
         <section class="p-4 sm:p-6 space-y-6">
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sp-kpis grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-sm">
                     <p class="text-xs font-bold uppercase tracking-wide text-slate-500">Total Developers</p>
                     <h3 class="text-3xl font-extrabold mt-3"><?php echo safe_output($totalDevelopers); ?></h3>
                 </div>
                 <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-sm">
-                    <p class="text-xs font-bold uppercase tracking-wide text-slate-500">Verified (Trust ≥ 50)</p>
+                    <p class="text-xs font-bold uppercase tracking-wide text-slate-500">Trust score ≥ 50</p>
                     <h3 class="text-3xl font-extrabold mt-3"><?php echo safe_output($verifiedDevelopers); ?></h3>
                 </div>
                 <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-sm">
@@ -204,7 +197,7 @@ $verifiedDevelopers = (int) ($verifiedDevelopersStmt->fetch()["c"] ?? 0);
             </div>
 
             <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-sm">
-                <h3 class="text-xl font-extrabold mb-4">Search Verified Developer Profiles</h3>
+                <h3 class="text-xl font-extrabold mb-4">Search Developer Assessments</h3>
 
                 <form method="GET" action="recruiter_dashboard.php" class="grid grid-cols-1 md:grid-cols-4 gap-4">
                     <div class="md:col-span-2">

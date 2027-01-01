@@ -21,6 +21,7 @@ function sp_api_response($response, $httpCode, $networkError = false) {
     $errorType = "";
     $error = "";
     $data = null;
+    $emptyRepository = false;
 
     if ($response === false || $networkError || $httpCode === 0) {
         $errorType = "network";
@@ -28,6 +29,11 @@ function sp_api_response($response, $httpCode, $networkError = false) {
     } elseif ($httpCode === 404) {
         $errorType = "not_found";
         $error = "Required GitHub user or repository data was not found.";
+        // GitHub returns this explicit message when an uninitialized repository
+        // has no root contents. Do not conflate arbitrary 404s with empty repos.
+        $body = json_decode($response, true);
+        $emptyRepository = is_array($body)
+            && ($body["message"] ?? null) === "This repository is empty.";
     } elseif ($httpCode === 403 || $httpCode === 429) {
         $errorType = "rate_limit";
         $error = "GitHub API access was denied or rate limited (HTTP " . $httpCode . "). Please try again later.";
@@ -48,7 +54,8 @@ function sp_api_response($response, $httpCode, $networkError = false) {
         "data" => $data,
         "error" => $error,
         "http_status" => $httpCode,
-        "error_type" => $errorType
+        "error_type" => $errorType,
+        "empty_repository" => $emptyRepository
     ];
 }
 
@@ -134,10 +141,14 @@ function sp_api_data_valid($data, $kind) {
     return true;
 }
 
-function sp_api_evidence($url, $kind, $optional = false) {
+function sp_api_evidence($url, $kind, $optional = false, $allowEmptyRoot = false) {
     $result = sp_api_get($url);
     if (!$result["ok"]) {
-        // Only README and workflow absence are optional. Required 404s fail closed.
+        // Accept a confirmed empty repository only at the root-contents call.
+        // README/workflow absence is optional; all other required failures fail closed.
+        if ($allowEmptyRoot && $kind === "contents"
+            && $result["error_type"] === "not_found"
+            && $result["empty_repository"]) return null;
         if ($optional && $result["error_type"] === "not_found") return null;
         throw new RuntimeException($result["error"]);
     }
@@ -350,6 +361,12 @@ function sp_analyze_github_evidence($username) {
         $repoName = $repo["name"] ?? "";
         $base = "https://api.github.com/repos/" . rawurlencode($username) . "/" . rawurlencode($repoName);
 
+        // Check root first: an explicitly empty repository has no source or README
+        // to inspect. Keep it in the metadata totals and sample denominators, but
+        // do not award file/language evidence for it or request further endpoints.
+        $contents = sp_api_evidence($base . "/contents", "contents", false, true);
+        if ($contents === null) continue;
+
         $languageData = sp_api_evidence($base . "/languages", "languages");
         foreach ($languageData as $language => $bytes) {
             if (!isset($languages[$language])) $languages[$language] = 0;
@@ -361,7 +378,6 @@ function sp_analyze_github_evidence($username) {
         $readmeData = sp_api_evidence($base . "/readme", "readme", true);
         if ($readmeData !== null) $readmeCount++;
 
-        $contents = sp_api_evidence($base . "/contents", "contents");
         $hasGithubEntry = false;
         foreach ($contents as $item) {
             if ($item["name"] === ".github") $hasGithubEntry = true;

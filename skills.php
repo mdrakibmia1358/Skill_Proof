@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once __DIR__ . "/auth_system/session.php";
+sp_start_session();
 $is_logged_in = isset($_SESSION["user_email"]);
 $dashboard_link = (($_SESSION["user_role"] ?? "") === "Recruiter") ? "auth_system/recruiter_dashboard.php" : "auth_system/dashboard.php";
 ?>
@@ -11,18 +12,18 @@ $dashboard_link = (($_SESSION["user_role"] ?? "") === "Recruiter") ? "auth_syste
     <title>SkillProof - Verified Skills</title>
     <link rel="stylesheet" href="assets/css/tailwind.css?v=20261110">
     <script src="assets/js/navigation.js?v=20261110" defer></script>
+    <link rel="stylesheet" href="/assets/css/skillproof-v3.css?v=3">
+    <link rel="icon" type="image/png" href="/assets/brand/skillproof-mark.png">
 </head>
 
-<body class="bg-slate-50 text-slate-800 font-sans">
+<body class="sp-v3 sp-public bg-slate-50 text-slate-800 font-sans">
 
     <!-- Navigation -->
     <header class="bg-slate-950 text-white sticky top-0 z-50 shadow-lg">
         <nav aria-label="Main navigation" class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
 
             <a href="home.php" class="flex shrink-0 items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-900/30">
-                    <span class="text-white font-extrabold text-lg">SP</span>
-                </div>
+                <img class="sp-mark" src="/assets/brand/skillproof-mark.png" alt="" width="44" height="44">
 
                 <div>
                     <h1 class="text-2xl font-extrabold tracking-wide leading-none">SkillProof</h1>
@@ -77,6 +78,10 @@ $dashboard_link = (($_SESSION["user_role"] ?? "") === "Recruiter") ? "auth_syste
             <?php endif; ?>
         </div>
     </header>
+    <aside class="bg-blue-50 border-b border-slate-200 text-slate-700 px-4 py-3 text-sm text-center">
+        <strong>Academic project prototype.</strong> SkillProof analyzes public GitHub evidence; it does not verify account ownership or guarantee qualifications.
+        <a href="/privacy.php" class="text-blue-700 font-bold underline">Privacy &amp; data use</a>
+    </aside>
 
     <!-- Hero -->
     <section class="bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 text-white">
@@ -132,12 +137,12 @@ $dashboard_link = (($_SESSION["user_role"] ?? "") === "Recruiter") ? "auth_syste
             <div class="bg-white text-slate-800 rounded-3xl p-5 sm:p-8 shadow-2xl border border-slate-200">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h3 class="text-2xl font-extrabold text-slate-900">Skill Summary</h3>
-                        <p class="text-sm text-slate-500 mt-1">Evidence-backed technical profile</p>
+                        <h3 class="text-2xl font-extrabold text-slate-900">Example Skill Summary</h3>
+                        <p class="text-sm text-slate-500 mt-1">Illustrative values only — not live data</p>
                     </div>
 
                     <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold">
-                        Active
+                        Example
                     </span>
                 </div>
 
@@ -166,12 +171,11 @@ $dashboard_link = (($_SESSION["user_role"] ?? "") === "Recruiter") ? "auth_syste
 
         <div class="text-center max-w-3xl mx-auto">
             <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900">
-                Technical Skill Scores
+                Example Technical Skill Scores
             </h2>
 
             <p class="mt-4 text-slate-500">
-                Each score is calculated from practical evidence such as code quality,
-                project structure, commit consistency, and documentation.
+                The scores below are illustrative examples, not an actual assessment. Live analyses use public GitHub repository and activity signals.
             </p>
         </div>
 
@@ -283,12 +287,11 @@ $dashboard_link = (($_SESSION["user_role"] ?? "") === "Recruiter") ? "auth_syste
                     </span>
 
                     <h2 class="text-2xl font-extrabold text-slate-900 mt-2">
-                        Skill Verification Evidence
+                        Example Skill Evidence
                     </h2>
 
                     <p class="text-slate-500 mt-2">
-                        SkillProof does not depend only on self-reported CV skills. It connects
-                        claimed skills with real project evidence.
+                        The following sample rows demonstrate the evidence display, not real verified qualifications.
                     </p>
                 </div>
 
@@ -360,6 +363,11 @@ $dashboard_link = (($_SESSION["user_role"] ?? "") === "Recruiter") ? "auth_syste
             <p>© 2026 SkillProof. Evidence-Based Developer Assessment Platform.</p>
 
             <div class="flex flex-wrap gap-x-5 gap-y-3">
+                <a href="/about.php" class="hover:text-white">About</a>
+                <a href="/contact.php" class="hover:text-white">Contact</a>
+                <a href="/privacy.php" class="hover:text-white">Privacy &amp; data use</a>
+                <a href="https://github.com/mdrakibmia1358/Skill_Proof" class="hover:text-white">Source code</a>
+
                 <a href="home.php" class="hover:text-white">Home</a>
                 <a href="recruiter.php" class="hover:text-white">Recruiters</a>
                 <?php if ($is_logged_in): ?>

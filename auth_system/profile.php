@@ -1,7 +1,8 @@
 <?php
 // profile.php - Located inside 'auth_system' directory
 
-session_start();
+require_once __DIR__ . "/session.php";
+sp_start_session();
 require_once __DIR__ . '/csrf.php';
 
 // 1. Correct relative path to db_connect.php inside auth_system
@@ -120,16 +121,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !sp_csrf_verify($_POST['csrf_token'
     <!-- Locally compiled production styles -->
     <link rel="stylesheet" href="../assets/css/tailwind.css?v=20261110">
     <script src="../assets/js/navigation.js?v=20261110" defer></script>
+    <link rel="stylesheet" href="/assets/css/skillproof-v3.css?v=3">
+    <link rel="icon" type="image/png" href="/assets/brand/skillproof-mark.png">
 </head>
-<body class="bg-[#0B132B] text-slate-100 min-h-screen font-sans antialiased">
+<body class="sp-v3 sp-profile bg-[#0B132B] text-slate-100 min-h-screen font-sans antialiased">
 
     <!-- SkillProof Navigation Bar -->
     <header class="bg-[#0B132B] border-b border-slate-800/80 sticky top-0 z-50">
         <nav class="px-4 sm:px-6 lg:px-12 py-4 flex items-center justify-between gap-3">
             <div class="flex min-w-0 items-center space-x-2 sm:space-x-3">
-                <div class="w-10 h-10 shrink-0 bg-blue-600 rounded-xl flex items-center justify-center font-extrabold text-white text-lg shadow-lg shadow-blue-600/30">
-                    SP
-                </div>
+                <img class="sp-mark" src="/assets/brand/skillproof-mark.png" alt="" width="44" height="44">
                 <div>
                     <h1 class="text-white font-bold text-lg leading-none tracking-tight">SkillProof</h1>
                     <span class="text-[10px] text-slate-400 tracking-wider uppercase font-semibold">Developer Assessment</span>
@@ -161,6 +162,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !sp_csrf_verify($_POST['csrf_token'
 
     <!-- Main Content Container -->
     <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <aside class="bg-blue-50 border border-slate-200 rounded-xl p-4 mb-5 text-sm text-slate-700">
+            Academic prototype: assessments are automated estimates from public GitHub evidence; account ownership is not verified. Scores do not establish professional qualifications.
+            <a href="/privacy.php" class="font-bold text-blue-700 underline">Privacy &amp; data use</a>
+        </aside>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 items-start">
 
             <!-- Left Column: Profile Form -->

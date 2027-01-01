@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once __DIR__ . "/auth_system/session.php";
+sp_start_session();
 $is_logged_in = isset($_SESSION["user_email"]);
 $dashboard_link = (($_SESSION["user_role"] ?? "") === "Recruiter") ? "auth_system/recruiter_dashboard.php" : "auth_system/dashboard.php";
 ?>
@@ -11,9 +12,11 @@ $dashboard_link = (($_SESSION["user_role"] ?? "") === "Recruiter") ? "auth_syste
     <title>SkillProof - Evidence-Based Developer Assessment Platform</title>
     <link rel="stylesheet" href="assets/css/tailwind.css?v=20261110">
     <script src="assets/js/navigation.js?v=20261110" defer></script>
+    <link rel="stylesheet" href="/assets/css/skillproof-v3.css?v=3">
+    <link rel="icon" type="image/png" href="/assets/brand/skillproof-mark.png">
 </head>
 
-<body class="bg-slate-50 text-slate-800 font-sans">
+<body class="sp-v3 sp-public sp-home bg-slate-50 text-slate-800 font-sans">
 
     <!-- Navigation -->
     <header class="bg-slate-950 text-white sticky top-0 z-50 shadow-lg">
@@ -21,9 +24,7 @@ $dashboard_link = (($_SESSION["user_role"] ?? "") === "Recruiter") ? "auth_syste
 
             <!-- Logo -->
             <a href="home.php" class="flex shrink-0 items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-900/30">
-                    <span class="text-white font-extrabold text-lg">SP</span>
-                </div>
+                <img class="sp-mark" src="/assets/brand/skillproof-mark.png" alt="" width="44" height="44">
 
                 <div>
                     <h1 class="text-2xl font-extrabold tracking-wide leading-none">
@@ -88,9 +89,13 @@ $dashboard_link = (($_SESSION["user_role"] ?? "") === "Recruiter") ? "auth_syste
             <?php endif; ?>
         </div>
     </header>
+    <aside class="bg-blue-50 border-b border-slate-200 text-slate-700 px-4 py-3 text-sm text-center">
+        <strong>Academic project prototype.</strong> SkillProof analyzes public GitHub evidence; it does not verify account ownership or guarantee qualifications.
+        <a href="/about.php" class="text-blue-700 font-bold underline">About SkillProof</a> · <a href="/contact.php" class="text-blue-700 font-bold underline">Contact</a> · <a href="/privacy.php" class="text-blue-700 font-bold underline">Privacy &amp; data use</a>
+    </aside>
 
     <!-- Hero Section -->
-    <section class="bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 text-white">
+    <section class="sp-hero bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 text-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-20 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
 
             <!-- Hero Text -->
@@ -100,13 +105,11 @@ $dashboard_link = (($_SESSION["user_role"] ?? "") === "Recruiter") ? "auth_syste
                 </span>
 
                 <h2 class="text-3xl sm:text-4xl md:text-6xl font-extrabold leading-tight">
-                    Verify skills with real evidence, not only CV claims.
+                    Go beyond the résumé. <span class="sp-accent">Explore the evidence.</span>
                 </h2>
 
                 <p class="mt-6 text-lg text-slate-300 leading-8 max-w-2xl">
-                    SkillProof helps developers prove their technical skills using project work,
-                    GitHub activity, verification records, and skill evidence. Recruiters can review
-                    trusted profiles before making hiring decisions.
+                    Explore automated assessments of public GitHub projects, technical skills and learning gaps. Review the evidence behind each score.
                 </p>
 
                 <div class="mt-8 flex flex-col sm:flex-row sm:flex-wrap gap-4 text-center">
@@ -141,38 +144,38 @@ $dashboard_link = (($_SESSION["user_role"] ?? "") === "Recruiter") ? "auth_syste
                     <?php endif; ?>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-10 max-w-xl">
+                <div class="sp-hero-details grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-10 max-w-xl">
                     <div class="flex items-center justify-between gap-4 sm:block bg-white/10 border border-white/10 rounded-2xl p-4 sm:p-5">
-                        <p class="text-3xl font-extrabold">1.2K+</p>
-                        <p class="text-xs text-slate-300 mt-1">Developers</p>
+                        <p class="text-3xl font-extrabold">Profiles</p>
+                        <p class="text-xs text-slate-300 mt-1">Developer accounts</p>
                     </div>
 
                     <div class="flex items-center justify-between gap-4 sm:block bg-white/10 border border-white/10 rounded-2xl p-4 sm:p-5">
-                        <p class="text-3xl font-extrabold">342</p>
-                        <p class="text-xs text-slate-300 mt-1">Verified Skills</p>
+                        <p class="text-3xl font-extrabold">Evidence</p>
+                        <p class="text-xs text-slate-300 mt-1">Public GitHub activity</p>
                     </div>
 
                     <div class="flex items-center justify-between gap-4 sm:block bg-white/10 border border-white/10 rounded-2xl p-4 sm:p-5">
-                        <p class="text-3xl font-extrabold">27</p>
-                        <p class="text-xs text-slate-300 mt-1">Recruiters</p>
+                        <p class="text-3xl font-extrabold">Review</p>
+                        <p class="text-xs text-slate-300 mt-1">Recruiter dashboard</p>
                     </div>
                 </div>
             </div>
 
             <!-- Hero Dashboard Card -->
-            <div class="bg-white text-slate-800 rounded-3xl shadow-2xl p-5 sm:p-8 border border-slate-200">
+            <div class="sp-preview bg-white text-slate-800 rounded-3xl shadow-2xl p-5 sm:p-8 border border-slate-200">
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
                     <div>
                         <h3 class="text-2xl font-extrabold text-slate-900">
-                            Developer Trust Profile
+                            Example skill assessment
                         </h3>
                         <p class="text-sm text-slate-500 mt-1">
-                            Evidence-backed skill overview
+                            Illustrative values only — not actual account data
                         </p>
                     </div>
 
-                    <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold">
-                        Verified
+                    <span class="bg-slate-100 text-slate-700 px-3 py-1 rounded-full text-xs font-bold">
+                        Example
                     </span>
                 </div>
 
@@ -423,6 +426,11 @@ $dashboard_link = (($_SESSION["user_role"] ?? "") === "Recruiter") ? "auth_syste
             <p>© 2026 SkillProof. Evidence-Based Developer Assessment Platform.</p>
 
             <div class="flex flex-wrap gap-x-5 gap-y-3">
+                <a href="/about.php" class="hover:text-white">About</a>
+                <a href="/contact.php" class="hover:text-white">Contact</a>
+                <a href="/privacy.php" class="hover:text-white">Privacy &amp; data use</a>
+                <a href="https://github.com/mdrakibmia1358/Skill_Proof" class="hover:text-white">Source code</a>
+
                 <a href="home.php" class="hover:text-white">Home</a>
                 <a href="skills.php" class="hover:text-white">Skills</a>
                 <a href="recruiter.php" class="hover:text-white">Recruiter</a>
